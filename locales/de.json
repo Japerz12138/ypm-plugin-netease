@@ -37,7 +37,7 @@
   "电子": "Elektronisch",
   "登录状态已变化，请重新扫码": "Der Anmeldestatus hat sich geändert. Bitte neuen QR-Code scannen",
   "网易云暂时无法完成扫码登录，请先在官方客户端完成安全验证后重试": "NetEase kann die QR-Anmeldung derzeit nicht abschließen. Sicherheitsprüfung in der offiziellen App durchführen und erneut versuchen",
-  "网易云曲库、歌单、歌词与扫码登录。播放遵循账号会员、地区和版权权限，不提供解锁或下载。": "NetEase-Katalog, Playlists, Liedtexte und QR-Anmeldung. Wiedergabe gemäß Konto-, Regions- und Lizenzrechten. Keine Freischaltung oder Downloads",
+  "网易云曲库、歌单、歌词、评论与扫码登录。播放遵循账号会员、地区和版权权限，不提供解锁或下载。": "NetEase-Katalog, Playlists, Liedtexte, Kommentare und QR-Anmeldung. Wiedergabe gemäß Konto-, Regions- und Lizenzrechten. Keine Freischaltung oder Downloads",
   "网易云服务暂时不可用（HTTP {status}），请稍后重试": "NetEase ist vorübergehend nicht verfügbar (HTTP {status}). Bitte später erneut versuchen",
   "网易云未返回有效的音频地址": "NetEase hat keine gültige Audio-URL zurückgegeben",
   "网易云未返回登录二维码，请稍后重试": "NetEase hat keinen Anmelde-QR-Code zurückgegeben. Bitte später erneut versuchen",

@@ -626,3 +626,50 @@ test("歌单详情保留添加时间，且读取歌单列表后喜欢的歌曲�
   assert.deepEqual(lk.tracks.map((t) => t.id), ["101", "102"]);
   assert.equal(r.requests.filter((q) => q.url.endsWith("/eapi/user/playlist")).length, 1);
 });
+
+test("歌曲评论按热门/最新返回并映射字段，分页参数与资源编号校验一致", async () => {
+  const r = await runtime("zh-CN");
+  const comment = (id, content, reply = false) => ({
+    commentId: id,
+    content,
+    time: 1700000000000,
+    likedCount: 3,
+    liked: false,
+    user: { userId: 9, nickname: "评论者", avatarUrl: "http://p1.music.126.net/a.jpg" },
+    beReplied: reply ? [{ beRepliedCommentId: 77, content: "被回复内容", user: { nickname: "楼主" } }] : [],
+  });
+  r.env.reply = (p, url) => {
+    assert.equal(url.endsWith("/eapi/v1/resource/comments/R_SO_4_42"), true);
+    assert.equal(p.rid, "42");
+    assert.equal(p.limit, 20);
+    return {
+      code: 200,
+      total: 4,
+      more: true,
+      hotComments: [comment(1, "热门评论")],
+      comments: [comment(2, "最新一", true), comment(3, "最新二")],
+    };
+  };
+
+  const hot = await r.plugin.comments({ id: "42", sort: "hot" });
+  assert.equal(hot.comments.map((c) => c.text).join(","), "热门评论");
+  assert.equal(hot.more, false);
+  assert.equal(hot.total, 4);
+
+  const newest = await r.plugin.comments({ id: "42", sort: "new", offset: 20 });
+  assert.equal(newest.comments.map((c) => c.text).join(","), "最新一,最新二");
+  assert.equal(newest.more, true);
+  assert.equal(newest.total, 4);
+  assert.equal(newest.comments[0].id, "2");
+  assert.equal(newest.comments[0].time, 1700000000000);
+  assert.equal(newest.comments[0].likes, 3);
+  assert.equal(newest.comments[0].liked, false);
+  assert.equal(newest.comments[0].user.name, "评论者");
+  assert.equal(newest.comments[0].user.imageUrl, "https://p1.music.126.net/a.jpg");
+  assert.equal(newest.comments[0].replyTo.id, "77");
+  assert.equal(newest.comments[0].replyTo.user.name, "楼主");
+  assert.equal(newest.comments[0].replyTo.text, "被回复内容");
+  assert.equal("replyTo" in newest.comments[1], false);
+  assert.equal(r.requests.at(-1).payload.offset, 20);
+  await assert.rejects(r.plugin.comments({ id: "abc" }), (e) => e.code === "unavailable");
+});

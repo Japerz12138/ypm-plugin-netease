@@ -3,6 +3,7 @@ import * as model from "./models.js";
 import { t } from "./i18n.js";
 
 const PAGE = 50;
+const COMMENT_PAGE = 20;
 const LIKED_TTL = 30000;
 const LIKED_PAGE_TTL = 5 * 60 * 1000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -543,6 +544,20 @@ export async function lyrics({ id: value }) {
     } catch (_) { /* 内嵌歌词是可选的，取不到时保持无歌词 */ }
   }
   return { lrc, translation };
+}
+
+// 歌曲评论：热门评论取接口返回的 hotComments 精选列表，最新评论按 offset 分页。
+export async function comments({ id: value, sort = "new", offset = 0 }) {
+  const songId = id(value);
+  const start = offsetOf(offset);
+  const hot = sort === "hot";
+  const j = await api(`/api/v1/resource/comments/R_SO_4_${songId}`, { rid: songId, limit: COMMENT_PAGE, offset: start });
+  const list = hot ? j.hotComments : j.comments;
+  return {
+    comments: (Array.isArray(list) ? list : []).map(model.comment),
+    total: Number(j.total) || 0,
+    more: hot ? false : Boolean(j.more),
+  };
 }
 
 export function trackMenu() {
