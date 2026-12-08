@@ -25,6 +25,10 @@ After signing in, open **My cloud music** on the Discover page (also available i
 
 Choose a quality in Settings → Plugins → NetEase Cloud Music → Settings. Standard, High, Lossless and Hi-Res are available. The plugin selection overrides the player’s default. “Follow player” uses the player’s requested quality, currently High by default. If no full audio is available, the plugin tries lower qualities without using previews. Account, network and sign-in errors are reported normally. Changes apply when a new stream URL is requested; cached audio may keep its previous quality.
 
+## Lyrics settings
+
+Enable **Hide lyric translations** in Settings → Plugins → NetEase Cloud Music → Settings to show only the original lyrics. This is off by default, keeping translations visible. It applies to separately provided translations in both online and embedded cloud lyrics, preserving any Chinese text in the original lyrics. Changes apply the next time lyrics are fetched; for the current track, switch to another track and back.
+
 ## Features
 
 - Home: recommended playlists, daily recommendations after sign-in, charts, new albums, and playlist categories

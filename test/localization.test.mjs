@@ -362,6 +362,36 @@ test("登录失效和网络错误立即报告，不伪装成音质降级", async
   assert.equal(r.requests.length, 1);
 });
 
+test("隐藏翻译设置保留原文，关闭后下次获取恢复翻译", async () => {
+  const r = await runtime("zh-CN");
+  const original = "[00:01.00]Original 原文\n[00:02.00]中文歌词";
+  const translated = "[00:01.00]翻译\n[00:02.00]Translated lyrics";
+  r.env.body = { code: 200, lrc: { lyric: original }, tlyric: { lyric: translated } };
+  for (const [setting, expected] of [[undefined, translated], ["true", ""], ["", translated], ["false", translated]]) {
+    r.env.settings.hideLyricTranslation = setting;
+    assert.deepEqual({ ...(await r.plugin.lyrics({ id: "1" })) }, { lrc: original, translation: expected });
+  }
+});
+
+test("隐藏翻译设置同样适用于云盘内嵌歌词的字符串和对象格式", async () => {
+  for (const asObject of [false, true]) {
+    const r = await runtime("zh-CN");
+    r.store.set("cookies", { MUSIC_U: "fixture-session" });
+    r.store.set("account", { id: "42" });
+    const original = "[00:01.00]Embedded 原文";
+    const translated = "[00:01.00]内嵌翻译";
+    const field = (lyric) => asObject ? { lyric } : lyric;
+    r.env.reply = (payload) => payload.songId
+      ? { code: 200, lrc: field(original), tlyric: field(translated) }
+      : { code: 200, lrc: { lyric: "" } };
+    for (const [setting, expected] of [["true", ""], ["", translated]]) {
+      r.env.settings.hideLyricTranslation = setting;
+      assert.deepEqual({ ...(await r.plugin.lyrics({ id: "77" })) }, { lrc: original, translation: expected });
+    }
+    assert.equal(r.requests.filter((q) => q.payload.songId === "77").length, 2);
+  }
+});
+
 test("在线歌词为空时回退到云盘内嵌歌词", async () => {
   const r = await runtime("zh-CN");
   r.store.set("cookies", { MUSIC_U: "fixture-session" });

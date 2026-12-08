@@ -936,7 +936,8 @@ export async function lyrics({ id: value }) {
       }
     } catch (_) { /* 内嵌歌词是可选的，取不到时保持无歌词 */ }
   }
-  return { lrc, translation };
+  const hideTranslation = typeof host.setting === "function" && host.setting("hideLyricTranslation") === "true";
+  return { lrc, translation: hideTranslation ? "" : translation };
 }
 
 // 歌曲评论：热门评论取接口返回的 hotComments 精选列表，最新评论按 offset 分页。
