@@ -61,6 +61,13 @@
           "label": "Hi-Res"
         }
       ]
+    },
+    {
+      "key": "hideLyricTranslation",
+      "label": "隐藏歌词翻译",
+      "type": "boolean",
+      "default": "",
+      "help": "只显示原文歌词；当前歌曲需切换到其他歌曲再切回生效"
     }
   ]
 }
